@@ -75,6 +75,11 @@
             <button data-action="vignette">Viñeta</button>
           </div>
         </div>
+        <div class="menu-item" data-menu="fractales">Fractales
+          <div class="dropdown">
+            <button data-action="openFractals">Aplicar fractal a capa…</button>
+          </div>
+        </div>
         <div class="menu-item" data-menu="vista">Vista
           <div class="dropdown">
             <button data-action="zoomIn">Acercar &nbsp;<kbd>Ctrl++</kbd></button>
@@ -358,6 +363,97 @@
   <!-- Input file hidden -->
   <input type="file" id="file-input" accept="image/*" class="hidden" />
 
+  <!-- ───────────── MODAL FRACTALES ───────────── -->
+  <div id="modal-fractals" class="modal hidden">
+    <div class="modal-box" style="min-width:360px;max-width:420px;">
+      <h2>⌬ Fractales</h2>
+
+      <!-- Modo -->
+      <label>Modo
+        <select id="fractal-mode" onchange="Fractals.onModeChange()">
+          <option value="stamp">Sierpinski Stamp — dibujar fractal</option>
+          <option value="edge">Image Edge — trazar bordes con fractales</option>
+          <option value="cluster">Pixel Cluster — píxeles → triángulos</option>
+          <option value="tile">Recursive Tile — imagen auto-anidada</option>
+        </select>
+      </label>
+
+      <!-- Controles comunes -->
+      <label>Nivel / Profundidad <span id="f-level-val">5</span>
+        <input type="range" id="f-level" min="1" max="8" value="5"
+               oninput="document.getElementById('f-level-val').textContent=this.value"/>
+      </label>
+      <label>Opacidad <span id="f-opacity-val">80</span>%
+        <input type="range" id="f-opacity" min="5" max="100" value="80"
+               oninput="document.getElementById('f-opacity-val').textContent=this.value"/>
+      </label>
+      <label>Modo de mezcla
+        <select id="f-blend">
+          <option value="source-over">Normal</option>
+          <option value="multiply">Multiplicar</option>
+          <option value="screen">Pantalla</option>
+          <option value="overlay">Superposición</option>
+          <option value="difference">Diferencia</option>
+          <option value="color-dodge">Sobreexponer</option>
+          <option value="hard-light">Luz fuerte</option>
+        </select>
+      </label>
+
+      <!-- Opciones específicas: Stamp -->
+      <div id="fopt-stamp" class="fractal-opts">
+        <p class="fractal-hint">Dibuja el Triángulo de Sierpinski directamente sobre la capa activa usando el color principal.</p>
+      </div>
+
+      <!-- Opciones específicas: Edge -->
+      <div id="fopt-edge" class="fractal-opts hidden">
+        <p class="fractal-hint">Detecta bordes en la imagen y dibuja mini-triángulos de Sierpinski en cada borde encontrado.</p>
+        <label>Umbral de borde <span id="f-threshold-val">40</span>
+          <input type="range" id="f-threshold" min="5" max="200" value="40"
+                 oninput="document.getElementById('f-threshold-val').textContent=this.value"/>
+        </label>
+        <label>Tamaño triángulo <span id="f-trisize-val">14</span>px
+          <input type="range" id="f-trisize" min="4" max="60" value="14"
+                 oninput="document.getElementById('f-trisize-val').textContent=this.value"/>
+        </label>
+        <label>Densidad <span id="f-density-val">0.4</span>
+          <input type="range" id="f-density" min="0.05" max="1" step="0.05" value="0.4"
+                 oninput="document.getElementById('f-density-val').textContent=this.value"/>
+        </label>
+        <label style="flex-direction:row;gap:8px;align-items:center;">
+          <input type="checkbox" id="f-useImgColor" checked/>
+          Usar color de la imagen
+        </label>
+      </div>
+
+      <!-- Opciones específicas: Cluster -->
+      <div id="fopt-cluster" class="fractal-opts hidden">
+        <p class="fractal-hint">Divide la imagen en celdas, promedia su color y reemplaza cada celda con un triángulo de Sierpinski en ese color.</p>
+        <label>Tamaño de celda <span id="f-cellsize-val">24</span>px
+          <input type="range" id="f-cellsize" min="8" max="80" value="24"
+                 oninput="document.getElementById('f-cellsize-val').textContent=this.value"/>
+        </label>
+      </div>
+
+      <!-- Opciones específicas: Tile -->
+      <div id="fopt-tile" class="fractal-opts hidden">
+        <p class="fractal-hint">Subdivide el lienzo recursivamente y copia la imagen en cada subregión, creando el efecto de imagen infinita anidada.</p>
+        <label>Profundidad recursiva <span id="f-tiledepth-val">3</span>
+          <input type="range" id="f-tiledepth" min="1" max="5" value="3"
+                 oninput="document.getElementById('f-tiledepth-val').textContent=this.value"/>
+        </label>
+        <label>Fade por nivel <span id="f-tidefade-val">0.55</span>
+          <input type="range" id="f-tidefade" min="0.2" max="0.9" step="0.05" value="0.55"
+                 oninput="document.getElementById('f-tidefade-val').textContent=parseFloat(this.value).toFixed(2)"/>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary modal-cancel">Cancelar</button>
+        <button class="btn-primary" onclick="Fractals.applyFromModal()">⌬ Aplicar fractal</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ───────────── SCRIPTS ───────────── -->
   <script src="js/utils.js"></script>
   <script src="js/history.js"></script>
@@ -367,6 +463,7 @@
   <script src="js/colorwheel.js"></script>
   <script src="js/canvas.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/fractals.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

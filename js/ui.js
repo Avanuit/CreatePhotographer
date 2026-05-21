@@ -80,6 +80,8 @@ const UI = (() => {
       case 'pixelate':   Layers.pushSnapshot('Pixelar'); Filters.pixelate(ctx, 10); Canvas.composite(); break;
       case 'noise':      Layers.pushSnapshot('Ruido'); Filters.noise(ctx, 30); Canvas.composite(); break;
       case 'vignette':   Layers.pushSnapshot('Viñeta'); Filters.vignette(ctx, 0.6); Canvas.composite(); break;
+      // ── Fractales
+      case 'openFractals': Fractals.onModeChange(); openModal('modal-fractals'); break;
       // ── View
       case 'zoomIn':      Canvas.zoom(1);      break;
       case 'zoomOut':     Canvas.zoom(-1);     break;

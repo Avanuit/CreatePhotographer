@@ -277,8 +277,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-a
 #canvas-viewport {
   grid-column: 2; grid-row: 2;
   overflow: auto; position: relative;
-  display: flex; align-items: flex-start; justify-content: flex-start;
-  padding: 40px;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 0;
+  padding: 60px;
   cursor: crosshair;
 }
 
@@ -570,4 +571,27 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-a
   pointer-events: none; opacity: 0; transition: opacity 0.15s;
   z-index: 99;
 }
-.tool-btn:hover::after { opacity: 1; }
+/* ═══════════════════════════════════════
+   FRACTALES — Modal styles
+═══════════════════════════════════════ */
+.fractal-opts { display: flex; flex-direction: column; gap: 8px; }
+.fractal-opts.hidden { display: none !important; }
+
+.fractal-hint {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  background: var(--bg-input);
+  border-left: 2px solid var(--brand);
+  padding: 6px 10px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+#modal-fractals .modal-box label {
+  gap: 5px;
+}
+
+#modal-fractals h2 {
+  color: var(--brand-light);
+  letter-spacing: 0.5px;
+}
