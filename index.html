@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreatePhotographer · Editor de imágenes por capas</title>
+  <meta name="description" content="Editor de imágenes por capas en el navegador: abre y guarda PSD, con capas de ajuste, objetos y filtros inteligentes, máscaras, pluma, licuar y relleno según contenido." />
+  <meta name="author" content="Juan Pablo Chaves" />
+  <meta name="theme-color" content="#08090c" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CreatePhotographer" />
+  <meta property="og:description" content="Editor de imágenes por capas, en el navegador. Abre y guarda PSD." />
+  <meta property="og:image" content="https://avanuit.github.io/CreatePhotographer/portada.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=Syne:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="./css/style.css?v=4" />
+  <link rel="stylesheet" href="./css/style-pro.css?v=4" />
+</head>
+<body>
+
+  <!-- ───────────── SPLASH / LOGO ───────────── -->
+  <div id="splash">
+    <div class="splash-logo">
+      <span class="splash-kicker">Editor de imágenes por capas</span>
+      <span class="splash-name">Create<em>Photographer</em></span>
+    </div>
+    <div class="splash-bottom">
+      <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
+      <span class="splash-version"><span>Iniciando lienzo</span><span>v3.0 · Computación gráfica</span></span>
+    </div>
+  </div>
+
+
+  <!-- ───────────── APP SHELL ───────────── -->
+  <div id="app" class="hidden">
+
+    <header id="menubar">
+      <div class="menu-logo"><div class="logo-box sm">CP</div></div>
+      <nav class="menu-nav"></nav>
+      <button id="panels-btn" title="Mostrar u ocultar paneles" aria-label="Paneles"></button>
+      <div class="menu-right">
+        <span id="doc-name">Sin título</span>
+        <span id="zoom-display">100%</span>
+        <span id="canvas-size-display">800 × 600 px</span>
+      </div>
+      <a id="home" href="https://avanuit.github.io/Portfolio/#webapps" title="Volver al portafolio"><i><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5H1M4.5 1.5 1 5l3.5 3.5"/></svg></i><span>Portafolio</span></a>
+    </header>
+
+    <div id="optionsbar" aria-label="Opciones de herramienta"></div>
+    <div id="doctabs" aria-label="Documentos abiertos"></div>
+
+    <div id="main-layout">
+      <aside id="toolbar">
+        <div id="toolbar-tools"></div>
+        <div class="color-swatches">
+          <div id="bg-color-swatch" class="swatch bg-swatch" title="Color de fondo"></div>
+          <div id="fg-color-swatch" class="swatch fg-swatch" title="Color frontal"></div>
+          <button id="swap-colors" title="Intercambiar colores (X)">⇄</button>
+          <button id="default-colors" title="Colores por defecto (D)"><i></i><i></i></button>
+        </div>
+        <button id="quick-mask" title="Editar en máscara rápida (Q)"></button>
+      </aside>
+
+      <div id="canvas-wrapper">
+        <div id="rulers-corner" class="hidden"></div>
+        <canvas id="ruler-h" class="ruler hidden"></canvas>
+        <canvas id="ruler-v" class="ruler ruler-v hidden"></canvas>
+        <div id="canvas-viewport">
+          <div id="canvas-container">
+            <canvas id="main-canvas"></canvas>
+            <canvas id="grid-canvas"></canvas>
+            <canvas id="overlay-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <aside id="right-panels">
+        <div class="dock" id="dock-color">
+          <div class="dock-head"><button data-tab="color" class="on">Color</button><button data-tab="swatches">Muestras</button><button data-tab="brush">Pincel</button><i class="dock-fold">▾</i></div>
+          <div class="dock-pane" data-pane="color">
+            <canvas id="color-wheel" width="160" height="160"></canvas>
+            <div class="hsl-sliders">
+              <label>H <input type="range" id="hue-slider" min="0" max="360" value="0" /></label>
+              <label>S <input type="range" id="sat-slider" min="0" max="100" value="0" /></label>
+              <label>L <input type="range" id="lit-slider" min="0" max="100" value="0" /></label>
+              <label>A <input type="range" id="alpha-slider" min="0" max="100" value="100" /></label>
+            </div>
+            <div class="hex-row"><span>#</span><input type="text" id="hex-input" maxlength="6" value="000000" /></div>
+          </div>
+          <div class="dock-pane hidden" data-pane="swatches"><div id="swatches"></div></div>
+          <div class="dock-pane hidden" data-pane="brush"><div id="brush-panel"></div></div>
+        </div>
+        <div class="dock" id="dock-props">
+          <div class="dock-head"><button data-tab="props" class="on">Propiedades</button><button data-tab="adjust">Ajustes</button><button data-tab="hist">Histograma</button><i class="dock-fold">▾</i></div>
+          <div class="dock-pane" data-pane="props"><div id="props"></div></div>
+          <div class="dock-pane hidden" data-pane="adjust"><div id="adjust-panel"></div></div>
+          <div class="dock-pane hidden" data-pane="hist"><canvas id="histogram" width="236" height="90"></canvas><p id="hist-info"></p></div>
+        </div>
+        <div class="dock grow" id="dock-layers">
+          <div class="dock-head"><button data-tab="layers" class="on">Capas</button><button data-tab="channels">Canales</button><button data-tab="paths">Trazados</button><i class="dock-fold">▾</i></div>
+          <div class="dock-pane" data-pane="layers">
+            <div class="layers-top">
+              <select id="layer-blend" title="Modo de fusión"></select>
+              <label title="Opacidad">Opacidad <input type="number" id="layer-opacity" min="0" max="100" value="100" /><em>%</em></label>
+            </div>
+            <div class="layers-top">
+              <span class="lk">Bloq.</span>
+              <button id="lock-alpha" class="lk-btn" title="Bloquear píxeles transparentes (/)"></button>
+              <button id="lock-all" class="lk-btn" title="Bloquear todo"></button>
+              <label title="Relleno (no afecta a los estilos)">Relleno <input type="number" id="layer-fill" min="0" max="100" value="100" /><em>%</em></label>
+            </div>
+            <div id="layers-list"></div>
+            <div class="layers-toolbar">
+              <button id="btn-link" title="Enlazar capas"></button>
+              <button id="btn-fx" title="Estilo de capa"></button>
+              <button id="btn-mask" title="Añadir máscara de capa"></button>
+              <button id="btn-adj" title="Nueva capa de relleno o ajuste"></button>
+              <button id="btn-group" title="Agrupar (Ctrl+G)"></button>
+              <button id="btn-add-layer" title="Nueva capa (Ctrl+Mayús+N)"></button>
+              <button id="btn-del-layer" title="Eliminar capa"></button>
+            </div>
+          </div>
+          <div class="dock-pane hidden" data-pane="channels"><div id="channels-list" class="ch-list"></div><div id="channels-tools" class="layers-toolbar"></div></div>
+          <div class="dock-pane hidden" data-pane="paths"><div id="paths-list" class="ch-list"></div><div id="paths-tools" class="layers-toolbar"></div></div>
+        </div>
+        <div class="dock" id="dock-history">
+          <div class="dock-head"><button data-tab="history" class="on">Historia</button><button data-tab="actions">Acciones</button><i class="dock-fold">▾</i></div>
+          <div class="dock-pane" data-pane="history"><div id="history-list"></div></div>
+          <div class="dock-pane hidden" data-pane="actions"><div id="actions-panel"><div id="actions-list"></div><div id="actions-tools" class="layers-toolbar"></div></div></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer id="statusbar">
+      <span id="status-tool">Mover</span>
+      <span id="status-coords">X 0 · Y 0</span>
+      <span id="status-layer">Fondo</span>
+      <span id="status-sel"></span>
+      <span id="status-color">#000000</span>
+      <span id="status-info">CreatePhotographer 3.0</span>
+    </footer>
+  </div>
+
+  <input type="file" id="file-input" multiple hidden />
+
+  <div id="modal-fractals" class="modal hidden">
+    <div class="modal-box" style="min-width:360px;max-width:420px;">
+      <h2>⌬ Fractales</h2>
+
+      <!-- Modo -->
+      <label>Modo
+        <select id="fractal-mode" onchange="Fractals.onModeChange()">
+          <option value="stamp">Sierpinski Stamp — dibujar fractal</option>
+          <option value="edge">Image Edge — trazar bordes con fractales</option>
+          <option value="cluster">Pixel Cluster — píxeles → triángulos</option>
+          <option value="tile">Recursive Tile — imagen auto-anidada</option>
+        </select>
+      </label>
+
+      <!-- Controles comunes -->
+      <label>Nivel / Profundidad <span id="f-level-val">5</span>
+        <input type="range" id="f-level" min="1" max="8" value="5"
+               oninput="document.getElementById('f-level-val').textContent=this.value"/>
+      </label>
+      <label>Opacidad <span id="f-opacity-val">80</span>%
+        <input type="range" id="f-opacity" min="5" max="100" value="80"
+               oninput="document.getElementById('f-opacity-val').textContent=this.value"/>
+      </label>
+      <label>Modo de mezcla
+        <select id="f-blend">
+          <option value="source-over">Normal</option>
+          <option value="multiply">Multiplicar</option>
+          <option value="screen">Pantalla</option>
+          <option value="overlay">Superposición</option>
+          <option value="difference">Diferencia</option>
+          <option value="color-dodge">Sobreexponer</option>
+          <option value="hard-light">Luz fuerte</option>
+        </select>
+      </label>
+
+      <!-- Opciones específicas: Stamp -->
+      <div id="fopt-stamp" class="fractal-opts">
+        <p class="fractal-hint">Dibuja el Triángulo de Sierpinski directamente sobre la capa activa usando el color principal.</p>
+      </div>
+
+      <!-- Opciones específicas: Edge -->
+      <div id="fopt-edge" class="fractal-opts hidden">
+        <p class="fractal-hint">Detecta bordes en la imagen y dibuja mini-triángulos de Sierpinski en cada borde encontrado.</p>
+        <label>Umbral de borde <span id="f-threshold-val">40</span>
+          <input type="range" id="f-threshold" min="5" max="200" value="40"
+                 oninput="document.getElementById('f-threshold-val').textContent=this.value"/>
+        </label>
+        <label>Tamaño triángulo <span id="f-trisize-val">14</span>px
+          <input type="range" id="f-trisize" min="4" max="60" value="14"
+                 oninput="document.getElementById('f-trisize-val').textContent=this.value"/>
+        </label>
+        <label>Densidad <span id="f-density-val">0.4</span>
+          <input type="range" id="f-density" min="0.05" max="1" step="0.05" value="0.4"
+                 oninput="document.getElementById('f-density-val').textContent=this.value"/>
+        </label>
+        <label style="flex-direction:row;gap:8px;align-items:center;">
+          <input type="checkbox" id="f-useImgColor" checked/>
+          Usar color de la imagen
+        </label>
+      </div>
+
+      <!-- Opciones específicas: Cluster -->
+      <div id="fopt-cluster" class="fractal-opts hidden">
+        <p class="fractal-hint">Divide la imagen en celdas, promedia su color y reemplaza cada celda con un triángulo de Sierpinski en ese color.</p>
+        <label>Tamaño de celda <span id="f-cellsize-val">24</span>px
+          <input type="range" id="f-cellsize" min="8" max="80" value="24"
+                 oninput="document.getElementById('f-cellsize-val').textContent=this.value"/>
+        </label>
+      </div>
+
+      <!-- Opciones específicas: Tile -->
+      <div id="fopt-tile" class="fractal-opts hidden">
+        <p class="fractal-hint">Subdivide el lienzo recursivamente y copia la imagen en cada subregión, creando el efecto de imagen infinita anidada.</p>
+        <label>Profundidad recursiva <span id="f-tiledepth-val">3</span>
+          <input type="range" id="f-tiledepth" min="1" max="5" value="3"
+                 oninput="document.getElementById('f-tiledepth-val').textContent=this.value"/>
+        </label>
+        <label>Fade por nivel <span id="f-tidefade-val">0.55</span>
+          <input type="range" id="f-tidefade" min="0.2" max="0.9" step="0.05" value="0.55"
+                 oninput="document.getElementById('f-tidefade-val').textContent=parseFloat(this.value).toFixed(2)"/>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary modal-cancel">Cancelar</button>
+        <button class="btn-primary" onclick="Fractals.applyFromModal()">⌬ Aplicar fractal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/utils.js?v=4"></script>
+  <script src="./js/history.js?v=4"></script>
+  <script src="./js/fx.js?v=4"></script>
+  <script src="./js/warp.js?v=4"></script>
+  <script src="./js/selection.js?v=4"></script>
+  <script src="./js/layers.js?v=4"></script>
+  <script src="./js/channels.js?v=4"></script>
+  <script src="./js/paths.js?v=4"></script>
+  <script src="./js/heal.js?v=4"></script>
+  <script src="./js/smartsel.js?v=4"></script>
+  <script src="./js/filters.js?v=4"></script>
+  <script src="./js/brush.js?v=4"></script>
+  <script src="./js/tools.js?v=4"></script>
+  <script src="./js/colorwheel.js?v=4"></script>
+  <script src="./js/canvas.js?v=4"></script>
+  <script src="./js/adjust.js?v=4"></script>
+  <script src="./js/filters-pro.js?v=4"></script>
+  <script src="./js/psd.js?v=4"></script>
+  <script src="./js/ui.js?v=4"></script>
+  <script src="./js/panels.js?v=4"></script>
+  <script src="./js/docs.js?v=4"></script>
+  <script src="./js/actions.js?v=4"></script>
+  <script src="./js/fractals.js?v=4"></script>
+  <script src="./js/main.js?v=4"></script>
+  <script>if (/^(localhost|127\.)/.test(location.hostname)) document.getElementById('home').href = 'http://localhost:5180/#webapps';</script>
+</body>
+</html>

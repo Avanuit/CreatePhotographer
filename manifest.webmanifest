@@ -1,0 +1,1 @@
+{ "name": "CreatePhotographer", "short_name": "CreatePhotographer", "description": "Editor de imágenes por capas, en el navegador.", "lang": "es", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#020206", "theme_color": "#08090c", "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }
